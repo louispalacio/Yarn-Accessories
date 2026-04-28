@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>About Us – Tina's Yarn</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ── PAGE HERO ── */
+.page-hero {
+  padding: 14rem 6% 7rem;
+  background: linear-gradient(135deg, var(--pink-pale) 0%, #fff 60%, rgba(232,67,147,0.04) 100%);
+  position: relative; overflow: hidden;
+  display: flex; align-items: center; gap: 6rem; flex-wrap: wrap;
+}
+.page-hero::after {
+  content: '✦';
+  position: absolute; bottom: -2rem; right: 8%;
+  font-size: 18rem; color: rgba(232,67,147,0.05);
+  line-height: 1;
+}
+.page-hero-text { flex: 1; min-width: 28rem; }
+.page-hero-img { flex: 0 0 42rem; }
+.page-hero-img img {
+  width: 100%; border-radius: 3rem;
+  box-shadow: 0 20px 60px rgba(232,67,147,0.2);
+  aspect-ratio: 4/5; object-fit: cover;
+}
+
+/* ── STORY SECTION ── */
+.story { padding: 8rem 6%; }
+.story-grid {
+  display: grid; grid-template-columns: 1fr 1fr;
+  gap: 6rem; align-items: center; margin-top: 4rem;
+}
+.story-images { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.story-img { border-radius: 2rem; overflow: hidden; }
+.story-img img { width: 100%; aspect-ratio: 1; object-fit: cover; display: block; transition: transform 0.4s; }
+.story-img:hover img { transform: scale(1.05); }
+.story-img.tall { grid-row: span 2; }
+.story-img.tall img { aspect-ratio: auto; height: 100%; }
+.story-text .lead {
+  font-size: 2rem; font-weight: 700; color: var(--dark); line-height: 1.6;
+  margin-bottom: 2rem; font-family: 'Playfair Display', serif; font-style: italic;
+}
+.story-text p { font-size: 1.6rem; color: var(--gray); line-height: 1.8; margin-bottom: 1.8rem; }
+.story-values {
+  display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-top: 3rem;
+}
+.value-chip {
+  background: var(--pink-pale); border-radius: 1.4rem;
+  padding: 1.6rem; border: 1px solid var(--border);
+  display: flex; gap: 1.2rem; align-items: flex-start;
+}
+.value-chip i { font-size: 2rem; color: var(--pink); margin-top: 0.2rem; }
+.value-chip strong { display: block; font-size: 1.4rem; color: var(--dark); margin-bottom: 0.3rem; }
+.value-chip span { font-size: 1.3rem; color: var(--gray); }
+
+/* ── REVIEWS ── */
+.reviews { padding: 8rem 6%; background: var(--pink-pale); }
+.reviews-grid {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(30rem, 1fr));
+  gap: 2rem; margin-top: 4rem;
+}
+.review-card {
+  background: #fff; border-radius: 2rem;
+  padding: 3rem; box-shadow: 0 2px 12px rgba(0,0,0,0.05);
+  position: relative; transition: transform 0.3s, box-shadow 0.3s;
+}
+.review-card:hover { transform: translateY(-4px); box-shadow: var(--shadow); }
+.review-card .quote-mark {
+  position: absolute; top: 2.5rem; right: 2.5rem;
+  font-size: 5rem; color: var(--pink-pale);
+  font-family: Georgia, serif; line-height: 1;
+}
+.review-stars { color: var(--pink); font-size: 1.6rem; margin-bottom: 1.5rem; letter-spacing: 0.2rem; }
+.review-card p { font-size: 1.5rem; color: var(--gray); line-height: 1.7; margin-bottom: 2.5rem; }
+.review-author { display: flex; align-items: center; gap: 1.2rem; }
+.review-author img { width: 4.8rem; height: 4.8rem; border-radius: 50%; object-fit: cover; }
+.review-author strong { display: block; font-size: 1.5rem; color: var(--dark); }
+.review-author span { font-size: 1.2rem; color: var(--gray); }
+
+/* ── TEAM ── */
+.team { padding: 8rem 6%; }
+.team-card-wrap {
+  display: flex; justify-content: center; margin-top: 4rem;
+}
+.team-card {
+  background: #fff; border-radius: 2.4rem; overflow: hidden;
+  box-shadow: var(--shadow); max-width: 36rem; width: 100%;
+  text-align: center;
+}
+.team-card img { width: 100%; height: 36rem; object-fit: cover; object-position: top; display: block; }
+.team-card-info { padding: 2.5rem; }
+.team-card-info h3 { font-family: 'Playfair Display', serif; font-size: 2.4rem; color: var(--dark); margin-bottom: 0.5rem; }
+.team-card-info .role { font-size: 1.3rem; color: var(--pink); font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 1.5rem; }
+.team-card-info p { font-size: 1.5rem; color: var(--gray); line-height: 1.7; }
+
+@media (max-width: 900px) {
+  .page-hero { flex-direction: column; }
+  .page-hero-img { flex: auto; width: 100%; max-width: 40rem; margin: 0 auto; }
+  .story-grid { grid-template-columns: 1fr; }
+  .story-images { order: -1; }
+}
+@media (max-width: 600px) {
+  .story-values { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="logo" href="index.html">
+    <img src="ylogo.png" alt="Logo">
+    Tina's <span>Yarn</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html" class="active">About</a>
+    <a href="products.html">Products</a>
+    <a href="contact.html">Contact</a>
+  
+ </div>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">Login</a>
+    <a href="products.html" class="cart-btn-nav">
+      <i class="fas fa-shopping-bag"></i> Cart <span class="cart-count">0</span>
+    </a>
+    <span class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="products.html">Products</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html">Login / Register</a>
+</div>
+
+<!-- PAGE HERO -->
+<section class="page-hero">
+  <div class="page-hero-text">
+    <div class="section-label"><i class="fas fa-heart"></i> Our Story</div>
+    <h1 class="section-title">Crafting joy, one <span>stitch</span> at a time</h1>
+    <p class="section-subtitle">Tina's Yarn started as a passion project and grew into a small business dedicated to bringing handmade happiness to every doorstep.</p>
+    <div style="display:flex;gap:2rem;flex-wrap:wrap;margin-top:3rem;">
+      <a href="products.html" class="btn btn-primary"><i class="fas fa-shopping-bag"></i> Shop Now</a>
+      <a href="contact.html" class="btn btn-outline"><i class="fas fa-envelope"></i> Contact Us</a>
+    </div>
+  </div>
+  <div class="page-hero-img">
+    <video width="100%" height="auto" style="border-radius: 3rem; box-shadow: 0 20px 60px rgba(232,67,147,0.2);" autoplay muted loop>
+      <source src="tinas.mp4" type="video/mp4">
+      Your browser does not support the video tag.
+    </video>
+  </div>
+</section>
+
+<!-- STORY -->
+<section class="story">
+  <div class="story-grid">
+    <div class="story-images">
+      <div class="story-img tall">
+        <img src="y4.jpg" alt="Product">
+      </div>
+      <div class="story-img"><img src="y5.jpg" alt="Product"></div>
+      <div class="story-img"><img src="y6.jpg" alt="Product"></div>
+    </div>
+    <div class="story-text">
+      <div class="section-label"><i class="fas fa-star"></i> Who We Are</div>
+      <h2 class="section-title">Why choose <span>us?</span></h2>
+      <p class="lead">"Our brand is built to supply not only high-quality projects but also affordable ones."</p>
+      <p>We started small — a hook, some yarn, and a lot of love. Today, Tina's Yarn creates beautiful handcrafted crochet pieces that are given as gifts, kept as keepsakes, and treasured for years.</p>
+      <p>Every stitch is made with intention. We carefully select our yarns for softness and durability, ensuring each piece is as beautiful as it is long-lasting.</p>
+      <div class="story-values">
+        <div class="value-chip">
+          <i class="fas fa-hand-holding-heart"></i>
+          <div>
+            <strong>Made with Love</strong>
+            <span>Each piece is handcrafted personally</span>
+          </div>
+        </div>
+        <div class="value-chip">
+          <i class="fas fa-leaf"></i>
+          <div>
+            <strong>Quality Yarns</strong>
+            <span>Only soft, premium materials</span>
+          </div>
+        </div>
+        <div class="value-chip">
+          <i class="fas fa-wand-magic-sparkles"></i>
+          <div>
+            <strong>Custom Orders</strong>
+            <span>We bring your ideas to life</span>
+          </div>
+        </div>
+        <div class="value-chip">
+          <i class="fas fa-tags"></i>
+          <div>
+            <strong>Affordable Prices</strong>
+            <span>Great quality at fair prices</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team">
+  <div style="text-align:center;">
+    <div class="section-label" style="justify-content:center;"><i class="fas fa-user"></i> Meet the Maker</div>
+    <h2 class="section-title">The <span>heart</span> behind the yarn</h2>
+  </div>
+  <div class="team-card-wrap">
+    <div class="team-card">
+      <img src="tina.jpg" alt="Tina">
+      <div class="team-card-info">
+        <h3>Tina</h3>
+        <div class="role">Founder & Chief Crafter</div>
+        <p>Passionate crocheter, lover of all things soft and handmade. Tina started this journey to share her craft and bring smiles through her creations.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- REVIEWS -->
+<section class="reviews">
+  <div class="section-label"><i class="fas fa-comment-dots"></i> What They Say</div>
+  <h2 class="section-title">Customer <span>love</span></h2>
+  <div class="reviews-grid">
+
+    <div class="review-card">
+      <div class="quote-mark">"</div>
+      <div class="review-stars">★★★★★</div>
+      <p>Every purchase I make from this wonderful company is perfect! Orders are fulfilled immediately and arrive swiftly. The quality of the gorgeous yarn is outstanding. Totally recommend this shop!</p>
+      <div class="review-author">
+        <img src="https://i.pravatar.cc/100?img=32" alt="Customer">
+        <div>
+          <strong>Louis B.</strong>
+          <span>Happy Customer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="quote-mark">"</div>
+      <div class="review-stars">★★★★★</div>
+      <p>I ordered a custom bouquet as a gift and it was absolutely stunning! The recipient couldn't believe it was handmade. Will definitely be ordering again for all future gifts.</p>
+      <div class="review-author">
+        <img src="https://i.pravatar.cc/100?img=47" alt="Customer">
+        <div>
+          <strong>Maria S.</strong>
+          <span>Repeat Customer</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="review-card">
+      <div class="quote-mark">"</div>
+      <div class="review-stars">★★★★★</div>
+      <p>The ghost keychain I bought is so adorable and well-made! It's been months and it still looks brand new. Super fast shipping too — received it in just 2 days!</p>
+      <div class="review-author">
+        <img src="https://i.pravatar.cc/100?img=56" alt="Customer">
+        <div>
+          <strong>Jess A.</strong>
+          <span>Verified Buyer</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Tina's <span>Yarn</span></div>
+      <p>Handcrafted crochet products made with love in the Philippines.</p>
+      <div class="socials">
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="products.html">Products</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <a href="products.html">Crochet Bouquets</a>
+      <a href="products.html">Keychains</a>
+      <a href="products.html">Plushies</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="#">+123-456-789</a>
+      <a href="#">tinasyarn@gmail.com</a>
+      <a href="#">Quezon City, Philippines</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 <span>Tina's Yarn</span>. All rights reserved.</span>
+    <a href="#" style="color:rgba(255,255,255,0.4);font-size:1.3rem;">Privacy Policy</a>
+  </div>
+</footer>
+
+<script>
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+</script>
+</body>
+</html>

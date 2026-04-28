@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Products – Tina's Yarn</title>
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
+<style>
+/* ── PAGE HERO ── */
+.page-hero-sm {
+  padding: 13rem 6% 5rem;
+  background: linear-gradient(135deg, var(--pink-pale) 0%, #fff 100%);
+  text-align: center;
+}
+
+/* ── FILTER TABS ── */
+.filter-tabs {
+  display: flex; gap: 1rem; flex-wrap: wrap;
+  justify-content: center; padding: 3rem 6%;
+  border-bottom: 1px solid var(--border);
+}
+.filter-tab {
+  padding: 0.9rem 2.2rem; border-radius: 10rem;
+  font-size: 1.4rem; font-weight: 700; cursor: pointer;
+  border: 2px solid var(--border); color: var(--gray);
+  background: #fff; transition: all 0.2s;
+}
+.filter-tab.active, .filter-tab:hover {
+  background: var(--pink); color: #fff; border-color: var(--pink);
+}
+
+/* ── PRODUCTS GRID ── */
+.products-section { padding: 5rem 6% 8rem; }
+.category-heading {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.8rem; color: var(--dark); margin: 4rem 0 2.5rem;
+  padding-bottom: 1.2rem; border-bottom: 2px solid var(--border);
+  display: flex; align-items: center; gap: 1.2rem;
+}
+.category-heading span { color: var(--pink); }
+.prod-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(24rem, 1fr));
+  gap: 2.5rem;
+}
+.prod-card {
+  background: #fff; border-radius: 2rem; overflow: hidden;
+  box-shadow: 0 2px 12px rgba(0,0,0,0.06);
+  transition: all 0.3s; position: relative;
+}
+.prod-card:hover { transform: translateY(-6px); box-shadow: var(--shadow); }
+.prod-card .badge {
+  position: absolute; top: 1.4rem; left: 1.4rem; z-index: 1;
+  background: var(--pink); color: #fff;
+  font-size: 1.1rem; font-weight: 700; padding: 0.4rem 1.2rem;
+  border-radius: 10rem;
+}
+.prod-img-wrap { height: 24rem; overflow: hidden; position: relative; }
+.prod-img-wrap img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s; display: block; }
+.prod-card:hover .prod-img-wrap img { transform: scale(1.08); }
+.prod-actions {
+  position: absolute; bottom: 0; left: 0; right: 0; padding: 1.2rem;
+  background: rgba(255,255,255,0.95); display: flex; gap: 0.8rem;
+  transform: translateY(100%); transition: transform 0.3s;
+}
+.prod-card:hover .prod-actions { transform: translateY(0); }
+.prod-actions .add-cart {
+  flex: 1; background: var(--pink); color: #fff; border-radius: 1rem;
+  padding: 1rem; font-size: 1.3rem; font-weight: 700; cursor: pointer;
+  transition: background 0.2s; border: none;
+  display: flex; align-items: center; justify-content: center; gap: 0.6rem;
+}
+.prod-actions .add-cart:hover { background: #c7367d; }
+.prod-actions .wish-btn {
+  width: 4rem; background: var(--pink-pale); color: var(--pink);
+  border-radius: 1rem; font-size: 1.5rem; cursor: pointer;
+  transition: all 0.2s; border: none;
+  display: flex; align-items: center; justify-content: center;
+}
+.prod-actions .wish-btn:hover { background: var(--pink); color: #fff; }
+.prod-info { padding: 1.8rem; }
+.prod-info h3 { font-size: 1.6rem; font-weight: 700; color: var(--dark); margin-bottom: 0.6rem; text-transform: capitalize; }
+.prod-price { display: flex; align-items: center; gap: 1rem; }
+.prod-price .price { font-size: 2rem; font-weight: 800; color: var(--pink); }
+.prod-price .old { font-size: 1.3rem; color: var(--gray); text-decoration: line-through; }
+
+/* ── CART SIDEBAR ── */
+.cart-overlay {
+  position: fixed; inset: 0; z-index: 2000;
+  background: rgba(42,26,31,0.5);
+  backdrop-filter: blur(4px);
+  opacity: 0; pointer-events: none; transition: opacity 0.3s;
+}
+.cart-overlay.open { opacity: 1; pointer-events: all; }
+.cart-sidebar {
+  position: fixed; top: 0; right: 0; bottom: 0; z-index: 2001;
+  width: 42rem; max-width: 100vw;
+  background: var(--cream);
+  box-shadow: -8px 0 40px rgba(0,0,0,0.15);
+  display: flex; flex-direction: column;
+  transform: translateX(100%); transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1);
+}
+.cart-sidebar.open { transform: translateX(0); }
+.cart-header {
+  padding: 2.4rem; display: flex; justify-content: space-between; align-items: center;
+  border-bottom: 1px solid var(--border);
+}
+.cart-header h2 { font-family: 'Playfair Display', serif; font-size: 2.2rem; color: var(--dark); }
+.cart-close {
+  width: 3.6rem; height: 3.6rem; border-radius: 50%;
+  background: var(--pink-pale); color: var(--pink);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 1.6rem; cursor: pointer; transition: all 0.2s;
+}
+.cart-close:hover { background: var(--pink); color: #fff; }
+.cart-items { flex: 1; overflow-y: auto; padding: 2rem 2.4rem; }
+.cart-empty { text-align: center; padding: 4rem 2rem; color: var(--gray); }
+.cart-empty i { font-size: 5rem; color: var(--pink-light); margin-bottom: 1.5rem; }
+.cart-empty p { font-size: 1.6rem; }
+.cart-item {
+  display: flex; gap: 1.6rem; align-items: center;
+  padding: 1.8rem 0; border-bottom: 1px solid var(--border);
+}
+.cart-item-img { width: 7rem; height: 7rem; border-radius: 1.2rem; object-fit: cover; flex-shrink: 0; }
+.cart-item-info { flex: 1; }
+.cart-item-info h4 { font-size: 1.5rem; color: var(--dark); margin-bottom: 0.4rem; }
+.cart-item-price { font-size: 1.6rem; font-weight: 800; color: var(--pink); }
+.cart-item-qty { display: flex; align-items: center; gap: 0.8rem; margin-top: 0.8rem; }
+.qty-btn {
+  width: 2.8rem; height: 2.8rem; border-radius: 50%;
+  background: var(--pink-pale); color: var(--pink);
+  border: none; font-size: 1.4rem; cursor: pointer; display: flex;
+  align-items: center; justify-content: center; transition: all 0.2s;
+}
+.qty-btn:hover { background: var(--pink); color: #fff; }
+.qty-num { font-size: 1.5rem; font-weight: 700; min-width: 2rem; text-align: center; }
+.remove-item { color: var(--gray); font-size: 1.5rem; cursor: pointer; transition: color 0.2s; background: none; border: none; padding: 0.4rem; }
+.remove-item:hover { color: #e84343; }
+.cart-footer { padding: 2.4rem; border-top: 1px solid var(--border); }
+.cart-total {
+  display: flex; justify-content: space-between; align-items: center;
+  margin-bottom: 2rem; font-size: 1.8rem;
+}
+.cart-total span:first-child { color: var(--gray); font-weight: 600; }
+.cart-total .total-price { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: var(--pink); font-weight: 700; }
+.checkout-btn {
+  width: 100%; padding: 1.6rem; background: var(--pink); color: #fff;
+  border: none; border-radius: 1.4rem; font-size: 1.7rem; font-weight: 700;
+  cursor: pointer; transition: all 0.25s; display: flex; align-items: center;
+  justify-content: center; gap: 1rem;
+}
+.checkout-btn:hover { background: #c7367d; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(232,67,147,0.4); }
+
+/* ── CHECKOUT MODAL ── */
+.checkout-modal { max-width: 58rem; }
+.checkout-steps { display: flex; gap: 0; margin-bottom: 3rem; }
+.step {
+  flex: 1; text-align: center; padding: 1.2rem 0;
+  font-size: 1.3rem; font-weight: 700; color: var(--gray);
+  border-bottom: 3px solid var(--border); transition: all 0.2s;
+  cursor: default;
+}
+.step.active { color: var(--pink); border-color: var(--pink); }
+.step.done { color: var(--pink); border-color: var(--pink-light); }
+.checkout-page { display: none; }
+.checkout-page.active { display: block; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.form-group { margin-bottom: 1.8rem; }
+.form-group label { display: block; font-size: 1.3rem; font-weight: 700; color: var(--dark); margin-bottom: 0.7rem; text-transform: uppercase; letter-spacing: 0.05em; }
+.form-input {
+  width: 100%; padding: 1.2rem 1.6rem;
+  border: 2px solid var(--border); border-radius: 1.2rem;
+  font-size: 1.5rem; color: var(--dark); background: #fff;
+  transition: border-color 0.2s;
+}
+.form-input:focus { border-color: var(--pink); }
+.payment-methods { display: flex; flex-direction: column; gap: 1.2rem; }
+.payment-method {
+  display: flex; align-items: center; gap: 1.6rem;
+  padding: 1.6rem; border: 2px solid var(--border); border-radius: 1.4rem;
+  cursor: pointer; transition: all 0.2s;
+}
+.payment-method:hover, .payment-method.selected { border-color: var(--pink); background: var(--pink-pale); }
+.payment-method input[type=radio] { display: none; }
+.pay-icon {
+  width: 5rem; height: 5rem; border-radius: 1.2rem;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 2.2rem; background: #fff; box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+  flex-shrink: 0;
+}
+.pay-info strong { display: block; font-size: 1.5rem; color: var(--dark); }
+.pay-info span { font-size: 1.3rem; color: var(--gray); }
+.pay-radio-dot {
+  width: 2rem; height: 2rem; border-radius: 50%;
+  border: 2px solid var(--border); margin-left: auto; flex-shrink: 0;
+  transition: all 0.2s; display: flex; align-items: center; justify-content: center;
+}
+.payment-method.selected .pay-radio-dot { border-color: var(--pink); background: var(--pink); }
+.payment-method.selected .pay-radio-dot::after { content: ''; width: 0.8rem; height: 0.8rem; background: #fff; border-radius: 50%; }
+.order-summary { background: var(--pink-pale); border-radius: 1.6rem; padding: 2rem; margin-bottom: 2rem; }
+.order-summary h4 { font-size: 1.5rem; font-weight: 700; color: var(--dark); margin-bottom: 1.5rem; }
+.order-line { display: flex; justify-content: space-between; font-size: 1.4rem; color: var(--gray); padding: 0.6rem 0; }
+.order-line.total { font-size: 1.7rem; font-weight: 800; color: var(--dark); border-top: 1px solid var(--border); padding-top: 1.2rem; margin-top: 0.6rem; }
+.order-line.total span:last-child { color: var(--pink); }
+.modal-nav-btns { display: flex; gap: 1.2rem; }
+.modal-nav-btns .btn { flex: 1; justify-content: center; padding: 1.4rem; }
+.success-state { text-align: center; padding: 3rem 0; }
+.success-state .success-icon { font-size: 6rem; color: var(--pink); margin-bottom: 2rem; }
+.success-state h3 { font-family: 'Playfair Display', serif; font-size: 2.8rem; color: var(--dark); margin-bottom: 1rem; }
+.success-state p { font-size: 1.6rem; color: var(--gray); line-height: 1.7; }
+
+@media (max-width: 600px) {
+  .form-row { grid-template-columns: 1fr; }
+  .cart-sidebar { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<nav class="navbar">
+  <a class="logo" href="index.html">
+    <img src="ylogo.png" alt="Logo">
+    Tina's <span>Yarn</span>
+  </a>
+  <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="about.html">About</a>
+    <a href="products.html" class="active">Products</a>
+    <a href="contact.html">Contact</a>
+  </div>
+  <div class="nav-actions">
+    <a href="login.html" class="btn-login">Login</a>
+    <a class="cart-btn-nav" onclick="openCart()" style="cursor:pointer;">
+      <i class="fas fa-shopping-bag"></i> Cart <span class="cart-count" id="cart-count">0</span>
+    </a>
+    <span class="hamburger" onclick="toggleMenu()"><i class="fas fa-bars"></i></span>
+  </div>
+</nav>
+<div class="mobile-menu" id="mobile-menu">
+  <a href="index.html">Home</a>
+  <a href="about.html">About</a>
+  <a href="products.html">Products</a>
+  <a href="contact.html">Contact</a>
+  <a href="login.html">Login / Register</a>
+</div>
+
+<!-- PAGE HERO -->
+<section class="page-hero-sm">
+  <div class="section-label" style="justify-content:center;"><i class="fas fa-shopping-bag"></i> Our Collection</div>
+  <h1 class="section-title">Latest <span>Products</span></h1>
+  <p class="section-subtitle" style="margin:0 auto;">All pieces are handcrafted to order — browse our full collection below.</p>
+</section>
+
+<!-- FILTER TABS -->
+<div class="filter-tabs">
+  <button class="filter-tab active" onclick="filterProducts('all', this)">All</button>
+  <button class="filter-tab" onclick="filterProducts('bouquet', this)">Bouquets</button>
+  <button class="filter-tab" onclick="filterProducts('keychain', this)">Keychains</button>
+</div>
+
+<!-- PRODUCTS -->
+<section class="products-section">
+
+  <!-- Bouquets -->
+  <div class="category-heading" data-cat="bouquet">🌸 Crochet <span>Bouquets</span></div>
+  <div class="prod-grid">
+
+    <div class="prod-card" data-cat="bouquet">
+      <span class="badge">Popular</span>
+      <div class="prod-img-wrap">
+        <img src="y1.jpg" alt="Tulips with fairy lights">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Tulips with Fairy Lights','y1.jpg',199.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Tulips with Fairy Lights</h3>
+        <div class="prod-price"><span class="price">₱199.99</span><span class="old">₱210.00</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="bouquet">
+      <div class="prod-img-wrap">
+        <img src="y4.jpg" alt="Bouquet of Tulips">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Bouquet of Tulips','y4.jpg',149.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Bouquet of Tulips</h3>
+        <div class="prod-price"><span class="price">₱149.99</span><span class="old">₱159.99</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="bouquet">
+      <span class="badge">Best Seller</span>
+      <div class="prod-img-wrap">
+        <img src="y3.jpg" alt="Rose & Yellow Lavenders">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Rose & Yellow Lavenders','y3.jpg',550.00)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Rose & Yellow Lavenders</h3>
+        <div class="prod-price"><span class="price">₱550.00</span><span class="old">₱600.00</span></div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Keychains -->
+  <div class="category-heading" data-cat="keychain">🔑 Crochet <span>Keychains</span></div>
+  <div class="prod-grid">
+
+    <div class="prod-card" data-cat="keychain">
+      <div class="prod-img-wrap">
+        <img src="y2.jpg" alt="Squirrel">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Squirrel Keychain','y2.jpg',99.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Squirrel Keychain</h3>
+        <div class="prod-price"><span class="price">₱99.99</span><span class="old">₱110.00</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="keychain">
+      <div class="prod-img-wrap">
+        <img src="y5.jpg" alt="Squid">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Squid Keychain','y5.jpg',99.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Squid Keychain</h3>
+        <div class="prod-price"><span class="price">₱99.99</span><span class="old">₱110.00</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="keychain">
+      <div class="prod-img-wrap">
+        <img src="y6.jpg" alt="Flower Keychain">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Flower Keychain','y6.jpg',99.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Flower Keychain</h3>
+        <div class="prod-price"><span class="price">₱99.99</span><span class="old">₱110.00</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="keychain">
+      <span class="badge">New</span>
+      <div class="prod-img-wrap">
+        <img src="y7.jpg" alt="Ghost Keychain">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Ghost Keychain','y7.jpg',119.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Ghost Keychain</h3>
+        <div class="prod-price"><span class="price">₱119.99</span><span class="old">₱130.00</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="keychain">
+      <div class="prod-img-wrap">
+        <img src="y8.jpg" alt="Frog Keychain">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Frog Keychain','y8.jpg',99.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Frog Keychain</h3>
+        <div class="prod-price"><span class="price">₱99.99</span><span class="old">₱110.00</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="keychain">
+      <div class="prod-img-wrap">
+        <img src="y9.jpg" alt="Ghost Plushie">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Ghost Plushie Keychain','y9.jpg',99.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Ghost Plushie Keychain</h3>
+        <div class="prod-price"><span class="price">₱99.99</span><span class="old">₱110.00</span></div>
+      </div>
+    </div>
+
+    <div class="prod-card" data-cat="keychain">
+      <div class="prod-img-wrap">
+        <img src="y10.jpg" alt="Whale Keychain">
+        <div class="prod-actions">
+          <button class="add-cart" onclick="addToCart('Whale Keychain','y10.jpg',99.99)"><i class="fas fa-cart-plus"></i> Add to Cart</button>
+          <button class="wish-btn"><i class="fas fa-heart"></i></button>
+        </div>
+      </div>
+      <div class="prod-info">
+        <h3>Whale Keychain</h3>
+        <div class="prod-price"><span class="price">₱99.99</span><span class="old">₱110.00</span></div>
+      </div>
+    </div>
+
+  </div>
+</section>
+
+<!-- CART SIDEBAR -->
+<div class="cart-overlay" id="cart-overlay" onclick="closeCart()"></div>
+<div class="cart-sidebar" id="cart-sidebar">
+  <div class="cart-header">
+    <h2><i class="fas fa-shopping-bag" style="color:var(--pink);margin-right:0.8rem;"></i> Your Cart</h2>
+    <div class="cart-close" onclick="closeCart()"><i class="fas fa-times"></i></div>
+  </div>
+  <div class="cart-items" id="cart-items">
+    <div class="cart-empty" id="cart-empty">
+      <i class="fas fa-shopping-bag"></i>
+      <p>Your cart is empty</p>
+    </div>
+  </div>
+  <div class="cart-footer">
+    <div class="cart-total">
+      <span>Total</span>
+      <span class="total-price" id="cart-total">₱0.00</span>
+    </div>
+    <button class="checkout-btn" onclick="openCheckout()">
+      <i class="fas fa-lock"></i> Proceed to Checkout
+    </button>
+  </div>
+</div>
+
+<!-- CHECKOUT MODAL -->
+<div class="modal-overlay" id="checkout-overlay">
+  <div class="modal checkout-modal">
+    <div class="modal-header">
+      <h2>Checkout</h2>
+      <div class="modal-close" onclick="closeCheckout()"><i class="fas fa-times"></i></div>
+    </div>
+    <div class="modal-body">
+      <div class="checkout-steps">
+        <div class="step active" id="step-1">1. Info</div>
+        <div class="step" id="step-2">2. Payment</div>
+        <div class="step" id="step-3">3. Confirm</div>
+      </div>
+
+      <!-- Page 1: Info -->
+      <div class="checkout-page active" id="page-1">
+        <div class="form-row">
+          <div class="form-group">
+            <label>First Name</label>
+            <input class="form-input" type="text" placeholder="Maria" id="fname">
+          </div>
+          <div class="form-group">
+            <label>Last Name</label>
+            <input class="form-input" type="text" placeholder="Santos" id="lname">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input class="form-input" type="email" placeholder="maria@gmail.com" id="email">
+        </div>
+        <div class="form-group">
+          <label>Phone Number</label>
+          <input class="form-input" type="tel" placeholder="09XX-XXX-XXXX" id="phone">
+        </div>
+        <div class="form-group">
+          <label>Delivery Address</label>
+          <input class="form-input" type="text" placeholder="Street, Barangay, City, Province" id="address">
+        </div>
+        <div class="form-group">
+          <label>Order Notes (optional)</label>
+          <input class="form-input" type="text" placeholder="Any special instructions...">
+        </div>
+        <div class="modal-nav-btns">
+          <button class="btn btn-primary" onclick="goToStep(2)">Next: Payment <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Page 2: Payment -->
+      <div class="checkout-page" id="page-2">
+        <div class="order-summary" id="order-summary-2"></div>
+        <h4 style="font-size:1.5rem;font-weight:700;color:var(--dark);margin-bottom:1.5rem;">Choose Payment Method</h4>
+        <div class="payment-methods">
+          <label class="payment-method" onclick="selectPay(this,'gcash')">
+            <input type="radio" name="pay" value="gcash">
+            <div class="pay-icon" style="color:#0078FF;font-size:1.8rem;font-weight:800;">G</div>
+            <div class="pay-info">
+              <strong>GCash</strong>
+              <span>Pay via GCash mobile wallet</span>
+            </div>
+            <div class="pay-radio-dot"></div>
+          </label>
+          <label class="payment-method" onclick="selectPay(this,'maya')">
+            <input type="radio" name="pay" value="maya">
+            <div class="pay-icon" style="color:#00C165;font-size:1.8rem;font-weight:800;">M</div>
+            <div class="pay-info">
+              <strong>PayMaya / Maya</strong>
+              <span>Pay via Maya digital wallet</span>
+            </div>
+            <div class="pay-radio-dot"></div>
+          </label>
+          <label class="payment-method" onclick="selectPay(this,'cod')">
+            <input type="radio" name="pay" value="cod">
+            <div class="pay-icon"><i class="fas fa-money-bill-wave" style="color:#27ae60;"></i></div>
+            <div class="pay-info">
+              <strong>Cash on Delivery</strong>
+              <span>Pay when your order arrives</span>
+            </div>
+            <div class="pay-radio-dot"></div>
+          </label>
+          <label class="payment-method" onclick="selectPay(this,'card')">
+            <input type="radio" name="pay" value="card">
+            <div class="pay-icon"><i class="fas fa-credit-card" style="color:#6c63ff;"></i></div>
+            <div class="pay-info">
+              <strong>Credit / Debit Card</strong>
+              <span>Visa, Mastercard, JCB</span>
+            </div>
+            <div class="pay-radio-dot"></div>
+          </label>
+        </div>
+        <div class="modal-nav-btns" style="margin-top:2rem;">
+          <button class="btn btn-outline" onclick="goToStep(1)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="goToStep(3)">Review Order <i class="fas fa-arrow-right"></i></button>
+        </div>
+      </div>
+
+      <!-- Page 3: Confirm -->
+      <div class="checkout-page" id="page-3">
+        <div class="order-summary" id="order-summary-3"></div>
+        <div style="background:var(--pink-pale);border-radius:1.4rem;padding:1.8rem;margin-bottom:2rem;border:1px solid var(--border);">
+          <div style="font-size:1.3rem;color:var(--gray);margin-bottom:0.6rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Delivering to</div>
+          <div style="font-size:1.5rem;color:var(--dark);" id="confirm-address">—</div>
+          <div style="font-size:1.3rem;color:var(--gray);margin-top:1rem;font-weight:700;text-transform:uppercase;letter-spacing:0.05em;">Payment Method</div>
+          <div style="font-size:1.5rem;color:var(--dark);margin-top:0.4rem;" id="confirm-pay">—</div>
+        </div>
+        <div class="modal-nav-btns">
+          <button class="btn btn-outline" onclick="goToStep(2)"><i class="fas fa-arrow-left"></i> Back</button>
+          <button class="btn btn-primary" onclick="placeOrder()"><i class="fas fa-check"></i> Place Order</button>
+        </div>
+      </div>
+
+      <!-- Success -->
+      <div class="checkout-page" id="page-success">
+        <div class="success-state">
+          <div class="success-icon"><i class="fas fa-circle-check"></i></div>
+          <h3>Order Placed! 🎉</h3>
+          <p>Thank you for your purchase! We'll send a confirmation to your email and start crafting your order with love.</p>
+          <button class="btn btn-primary" style="margin:2.5rem auto 0;display:inline-flex;" onclick="closeCheckout();resetCart()">
+            <i class="fas fa-shopping-bag"></i> Continue Shopping
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FOOTER -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="logo">Tina's <span>Yarn</span></div>
+      <p>Handcrafted crochet products made with love in the Philippines.</p>
+      <div class="socials">
+        <a href="#"><i class="fab fa-facebook"></i></a>
+        <a href="#"><i class="fab fa-instagram"></i></a>
+        <a href="#"><i class="fab fa-tiktok"></i></a>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Quick Links</h4>
+      <a href="index.html">Home</a>
+      <a href="about.html">About Us</a>
+      <a href="products.html">Products</a>
+      <a href="contact.html">Contact</a>
+    </div>
+    <div class="footer-col">
+      <h4>Products</h4>
+      <a href="#">Crochet Bouquets</a>
+      <a href="#">Keychains</a>
+      <a href="#">Plushies</a>
+    </div>
+    <div class="footer-col">
+      <h4>Contact</h4>
+      <a href="#">+123-456-789</a>
+      <a href="#">tinasyarn@gmail.com</a>
+      <a href="#">Quezon City, PH</a>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2024 <span>Tina's Yarn</span>. All rights reserved.</span>
+  </div>
+</footer>
+
+<div class="toast" id="toast">
+  <span class="toast-icon"><i class="fas fa-check-circle"></i></span>
+  <span id="toast-msg">Added to cart!</span>
+</div>
+
+<script>
+// ── CART STATE ──
+let cart = [];
+let selectedPay = '';
+
+function toggleMenu() {
+  document.getElementById('mobile-menu').classList.toggle('open');
+}
+
+function filterProducts(cat, btn) {
+  document.querySelectorAll('.filter-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('.prod-card').forEach(card => {
+    if (cat === 'all' || card.dataset.cat === cat) {
+      card.style.display = '';
+    } else { card.style.display = 'none'; }
+  });
+  document.querySelectorAll('.category-heading').forEach(h => {
+    if (cat === 'all' || h.dataset.cat === cat) h.style.display = '';
+    else h.style.display = 'none';
+  });
+}
+
+function addToCart(name, img, price) {
+  const idx = cart.findIndex(i => i.name === name);
+  if (idx > -1) { cart[idx].qty++; }
+  else { cart.push({ name, img, price, qty: 1 }); }
+  updateCartUI();
+  openCart();
+  showToast(name + ' added!');
+}
+
+function updateCartUI() {
+  const total = cart.reduce((s, i) => s + i.price * i.qty, 0);
+  const count = cart.reduce((s, i) => s + i.qty, 0);
+  document.getElementById('cart-count').textContent = count;
+  document.getElementById('cart-total').textContent = '₱' + total.toFixed(2);
+
+  const container = document.getElementById('cart-items');
+  const empty = document.getElementById('cart-empty');
+  if (cart.length === 0) { empty.style.display = ''; container.innerHTML = ''; container.appendChild(empty); return; }
+  empty.style.display = 'none';
+
+  let html = '';
+  cart.forEach((item, idx) => {
+    html += `<div class="cart-item">
+      <img class="cart-item-img" src="${item.img}" alt="${item.name}" onerror="this.src='ylogo.png'">
+      <div class="cart-item-info">
+        <h4>${item.name}</h4>
+        <div class="cart-item-price">₱${item.price.toFixed(2)}</div>
+        <div class="cart-item-qty">
+          <button class="qty-btn" onclick="changeQty(${idx},-1)">−</button>
+          <span class="qty-num">${item.qty}</span>
+          <button class="qty-btn" onclick="changeQty(${idx},1)">+</button>
+        </div>
+      </div>
+      <button class="remove-item" onclick="removeItem(${idx})"><i class="fas fa-trash"></i></button>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function changeQty(idx, d) {
+  cart[idx].qty += d;
+  if (cart[idx].qty <= 0) cart.splice(idx, 1);
+  updateCartUI();
+}
+
+function removeItem(idx) { cart.splice(idx, 1); updateCartUI(); }
+
+function openCart() {
+  document.getElementById('cart-overlay').classList.add('open');
+  document.getElementById('cart-sidebar').classList.add('open');
+}
+function closeCart() {
+  document.getElementById('cart-overlay').classList.remove('open');
+  document.getElementById('cart-sidebar').classList.remove('open');
+}
+
+function openCheckout() {
+  if (cart.length === 0) { showToast('Cart is empty!'); return; }
+  closeCart();
+  goToStep(1);
+  document.getElementById('checkout-overlay').classList.add('open');
+}
+function closeCheckout() { document.getElementById('checkout-overlay').classList.remove('open'); }
+
+function goToStep(n) {
+  ['1','2','3','success'].forEach(s => {
+    const p = document.getElementById('page-'+s);
+    if (p) p.classList.remove('active');
+  });
+  document.getElementById('page-'+n).classList.add('active');
+  [1,2,3].forEach(i => {
+    const s = document.getElementById('step-'+i);
+    if (!s) return;
+    s.classList.remove('active','done');
+    if (i < n) s.classList.add('done');
+    if (i === n) s.classList.add('active');
+  });
+  if (n === 2 || n === 3) updateOrderSummary(n);
+  if (n === 3) updateConfirmInfo();
+}
+
+function updateOrderSummary(pg) {
+  const total = cart.reduce((s,i) => s + i.price * i.qty, 0);
+  const shipping = 80;
+  let rows = cart.map(i => `<div class="order-line"><span>${i.name} ×${i.qty}</span><span>₱${(i.price*i.qty).toFixed(2)}</span></div>`).join('');
+  const html = `<h4>Order Summary</h4>${rows}
+    <div class="order-line"><span>Shipping Fee</span><span>₱${shipping.toFixed(2)}</span></div>
+    <div class="order-line total"><span>Total</span><span>₱${(total+shipping).toFixed(2)}</span></div>`;
+  const el = document.getElementById('order-summary-'+pg);
+  if (el) el.innerHTML = html;
+}
+
+function updateConfirmInfo() {
+  const a = [document.getElementById('fname')?.value, document.getElementById('lname')?.value,
+             document.getElementById('address')?.value].filter(Boolean).join(', ') || '—';
+  document.getElementById('confirm-address').textContent = a;
+  const pays = { gcash:'GCash', maya:'PayMaya / Maya', cod:'Cash on Delivery', card:'Credit / Debit Card' };
+  document.getElementById('confirm-pay').textContent = pays[selectedPay] || '—';
+}
+
+function selectPay(el, method) {
+  document.querySelectorAll('.payment-method').forEach(m => m.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPay = method;
+}
+
+function placeOrder() { goToStep('success'); }
+function resetCart() { cart = []; selectedPay = ''; updateCartUI(); }
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  document.getElementById('toast-msg').textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
